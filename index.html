@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Homestay Master Pro 2026</title>
+    <link rel="stylesheet" href="style.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-datalabels@2"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+</head>
+<body>
+    <!-- AUTH -->
+    <div id="auth-overlay" class="overlay">
+        <div class="auth-box">
+            <h2 id="auth-title">HỆ THỐNG QUẢN TRỊ</h2>
+            <input type="tel" id="auth-phone" placeholder="Số điện thoại">
+            <input type="password" id="auth-pass" placeholder="Mật khẩu">
+            <button onclick="handleAuth()">Đăng Nhập</button>
+            <p id="auth-switch">Chưa có tài khoản? <a href="#" onclick="switchAuth(true)">Đăng ký</a></p>
+        </div>
+    </div>
+
+    <div id="main-content" class="container" style="display:none">
+        <header>
+            <h1>HOMESTAY MASTER</h1>
+            <nav class="tabs-nav">
+                <button class="tab-btn active" onclick="openTab('input-tab')">➕ NHẬP BOOKING</button>
+                <button class="tab-btn" onclick="openTab('report-tab')">📊 BÁO CÁO DỮ LIỆU</button>
+                <button onclick="logout()" class="logout-link">Thoát</button>
+            </nav>
+        </header>
+
+        <!-- TAB 1: NHẬP BOOKING -->
+        <div id="input-tab" class="tab-content active">
+            <div class="card">
+                <h3>📅 Lịch 7 ngày tới (Tên Khách)</h3>
+                <div class="availability-scroll">
+                    <table id="availabilityGrid">
+                        <thead><tr id="gridHeader"></tr></thead>
+                        <tbody id="gridBody"></tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div class="card">
+                <h3>📝 Form Đặt Phòng</h3>
+                <form id="bookingForm">
+                    <input type="hidden" id="editIndex" value="-1">
+                    <div class="form-row">
+                        <input type="text" id="guestName" placeholder="Tên khách hàng" required>
+                        <select id="guestSource">
+                            <option value="Page">Fanpage</option>
+                            <option value="Tiktok">Tiktok</option>
+                            <option value="Booking">Booking.com</option>
+                            <option value="Airbnb">Airbnb</option>
+                            <option value="Giới thiệu">Người quen</option>
+                        </select>
+                    </div>
+                    <div class="form-row">
+                        <select id="roomNumber" required>
+                            <option value="">Chọn phòng (R1-R10)</option>
+                            <script>for(let i=1;i<=10;i++) document.write(`<option value="R${i}">Phòng R${i}</option>`);</script>
+                        </select>
+                        <div class="date-group"><label>Check-in</label><input type="date" id="checkIn" required></div>
+                        <div class="date-group"><label>Check-out</label><input type="date" id="checkOut" required></div>
+                    </div>
+                    <div class="form-row">
+                        <input type="number" id="manualPrice" placeholder="Giá/đêm (Để trống = Tự tính)">
+                        <input type="number" id="servicePrice" placeholder="Dịch vụ khác" value="0">
+                    </div>
+                    <button type="submit" id="submitBtn" class="save-btn">XÁC NHẬN LƯU</button>
+                </form>
+            </div>
+        </div>
+
+        <!-- TAB 2: BÁO CÁO -->
+        <div id="report-tab" class="tab-content">
+            <div class="card filter-card">
+                <div class="filter-header">
+                    <h4>Bộ lọc báo cáo</h4>
+                    <button class="today-quick-btn" onclick="filterToday()">⚡ Khách Đang Ở Hôm Nay</button>
+                </div>
+                <div class="filter-options">
+                    <div class="opt">
+                        <label>Xem theo ngày:</label>
+                        <input type="date" id="filterDate" onchange="updateUI('date')">
+                    </div>
+                    <div class="opt">
+                        <label>Xem theo tháng:</label>
+                        <input type="month" id="filterMonth" onchange="updateUI('month')">
+                    </div>
+                    <button onclick="updateUI('week')" class="week-btn">Xem 7 ngày gần nhất</button>
+                    <button onclick="exportToExcel()" class="excel-btn">📥 Tải Excel</button>
+                </div>
+            </div>
+
+            <div class="stats-summary">
+                <div class="card stat-box"><span>Doanh Thu</span><b id="totalR">0đ</b></div>
+                <div class="card stat-box"><span>Lấp Phòng</span><b id="totalO">0%</b></div>
+            </div>
+
+            <div class="chart-row">
+                <div class="card chart-box"><h4>Nguồn Khách</h4><canvas id="revenuePie"></canvas></div>
+                <div class="card chart-box"><h4>Công Suất</h4><canvas id="occupancyPie"></canvas></div>
+            </div>
+
+            <div class="card table-card">
+                <h3>Chi Tiết Booking</h3>
+                <div class="table-scroll">
+                    <table id="bookingTable">
+                        <thead>
+                            <tr>
+                                <th>Phòng</th>
+                                <th>Khách</th>
+                                <th>Thời Gian</th>
+                                <th>Tổng Tiền</th>
+                                <th>Thao Tác</th>
+                            </tr>
+                        </thead>
+                        <tbody></tbody>
+                    </table>
+                </div>
+            </div>
+            
+            <button onclick="resetSystem()" class="reset-btn">⚠️ XÓA TẤT CẢ DỮ LIỆU</button>
+        </div>
+    </div>
+    <script src="script.js"></script>
+</body>
+</html>
